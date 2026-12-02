@@ -4020,7 +4020,7 @@ document.querySelectorAll('.imgzoom').forEach(function(w){
   var HOST=document.getElementById('stage')||document.body;
   if(backdrop&&backdrop.parentNode!==HOST)HOST.appendChild(backdrop);
   var SAVED=[];
-  function zoomed(){return document.querySelector('.video-wrap.zoom,.imgzoom.zoom');}
+  function zoomed(){return document.querySelector('.video-wrap.zoom,.imgzoom.zoom,.vframe.zoom');}
   function freeAncestors(w){
     SAVED=[];
     for(var el=w.parentElement;el&&el!==HOST&&el!==document.body;el=el.parentElement){
