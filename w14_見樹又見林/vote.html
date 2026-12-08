@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>見樹又見林 · 靈修六原則匿名投票</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<script src="fbconfig.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--c:#2E6B5A}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans TC","PingFang TC",sans-serif;background:#F4F7F2;color:#1C2721;line-height:1.6;padding:env(safe-area-inset-top) 0 2em}
+.bar{background:var(--c);color:#fff;padding:1.2em 1.1em;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px rgba(0,0,0,.18)}
+.bar .g{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.55rem;letter-spacing:.03em}
+.bar .s{font-size:.88rem;opacity:.92;margin-top:.15em}
+.wrap{max-width:640px;margin:0 auto;padding:1.1em 1.1em}
+.blk{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(46,107,90,.08);border-top:5px solid var(--c);padding:1.1em 1.1em 1.2em}
+.q{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.25rem;line-height:1.5;margin-bottom:.8em}
+.opts{display:flex;flex-direction:column;gap:.7em}
+.opts button{display:flex;flex-direction:column;align-items:flex-start;padding:.85em 1em;border:2px solid #CBD9D0;background:#fff;border-radius:14px;font-family:inherit;cursor:pointer;text-align:left}
+.opts button b{font-family:"Noto Serif TC",serif;font-size:1.2rem;color:#1C2721}
+.opts button span{font-size:.95rem;color:#5C6C62}
+.opts button.on{background:var(--c);border-color:var(--c)}
+.opts button.on b,.opts button.on span{color:#fff}
+.foot{text-align:center;color:#5C6C62;font-size:.85rem;margin-top:.9em;padding:0 1em}
+.msg{margin-top:.9em;font-size:1rem;color:#2E6B5A;font-weight:700;min-height:1.6em}
+</style>
+</head>
+<body>
+<div class="bar"><div class="g">靈修六原則</div><div class="s">匿名投票——沒有人會知道是誰投的</div></div>
+<div class="wrap">
+  <section class="blk" style="margin-bottom:1em">
+    <p class="q">回顧五份靈修週記：哪一條原則你最常寫到？</p>
+    <div class="opts" id="om"><button data-k="m" data-v="1"><b>一</b><span>在每一個人身上看見神、看見佛、看見人</span></button><button data-k="m" data-v="2"><b>二</b><span>第一個去愛、第一個去給</span></button><button data-k="m" data-v="3"><b>三</b><span>給人信心、給人歡喜、給人希望、給人方便</span></button><button data-k="m" data-v="4"><b>四</b><span>緩於發怒、敏於寬恕、勇於道歉、時時感恩</span></button><button data-k="m" data-v="5"><b>五</b><span>擇善固執、不變隨緣</span></button><button data-k="m" data-v="6"><b>六</b><span>誠意正心、戒慎恐懼</span></button></div>
+    <p class="msg" id="msgm"></p>
+  </section>
+  <section class="blk">
+    <p class="q">哪一條原則你幾乎沒有碰到？</p>
+    <div class="opts" id="ol"><button data-k="l" data-v="1"><b>一</b><span>在每一個人身上看見神、看見佛、看見人</span></button><button data-k="l" data-v="2"><b>二</b><span>第一個去愛、第一個去給</span></button><button data-k="l" data-v="3"><b>三</b><span>給人信心、給人歡喜、給人希望、給人方便</span></button><button data-k="l" data-v="4"><b>四</b><span>緩於發怒、敏於寬恕、勇於道歉、時時感恩</span></button><button data-k="l" data-v="5"><b>五</b><span>擇善固執、不變隨緣</span></button><button data-k="l" data-v="6"><b>六</b><span>誠意正心、戒慎恐懼</span></button></div>
+    <p class="msg" id="msgl"></p>
+  </section>
+  <p class="foot" id="foot">連線中…</p>
+</div>
+<script>
+(function(){
+  var DB=null, ME='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var foot=document.getElementById('foot');
+  function configured(){return window.FB_CONFIG&&FB_CONFIG.apiKey&&FB_CONFIG.apiKey.indexOf('PASTE')<0;}
+  ['m','l'].forEach(function(k){
+    var box=document.getElementById('o'+k), msg=document.getElementById('msg'+k);
+    box.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('button'); if(!b)return;
+      if(!DB){msg.textContent='尚未連線，請稍候再按';return;}
+      msg.textContent='送出中…';
+      var up={}; up[k]=b.getAttribute('data-v'); up.t=Date.now();
+      // 等資料庫確認寫入成功才顯示「已投出」；再按一次＝改票
+      DB.child(ME).update(up).then(function(){
+        [].forEach.call(box.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+        msg.textContent='已投出：第'+b.querySelector('b').textContent+'條。想改票，直接按另一條。';
+      }).catch(function(){msg.textContent='沒有送出成功，請再按一次';});
+    });
+  });
+  if(configured()&&typeof firebase!=='undefined'){
+    try{
+      firebase.initializeApp(window.FB_CONFIG);
+      DB=firebase.database().ref('rooms/'+(window.FB_ROOM||'default')+'/w14v');
+      foot.textContent='● 已連線——投票後投影幕即時更新';
+    }catch(e){foot.textContent='⚠ 連線失敗：'+e.message+'（請確認網路後重新整理）';}
+  }else{
+    foot.textContent='⚠ 尚未設定連線，請通知老師';
+  }
+})();
+</script>
+</body>
+</html>
