@@ -1967,7 +1967,7 @@ fitAll();updateFsIcon();
 // （否則 .click-zone 蓋住 li 的 onclick；投稿框則是蓋住 .xslot-body，滑鼠滾輪永遠打在
 // click-zone 上、傳不進框內捲動——2026-09-18 實測證實，翻頁改靠左下角箭頭鈕／鍵盤方向鍵）
 const noClickZoneSlides=[];
-slides.forEach((s,i)=>{if(s.classList.contains('cover')||s.querySelector('iframe,video,.cover-cta,.back-home-btn,.peek-btn,[id^="yt-"],.toc-jump,.imgzoom,.xslot-body,.qt-scroll'))noClickZoneSlides.push(i+1);});
+slides.forEach((s,i)=>{if(s.classList.contains('cover')||s.querySelector('iframe,video,.cover-cta,.back-home-btn,.peek-btn,[id^="yt-"],.toc-jump,.imgzoom,.xslot-body,.qt-scroll,.sum5'))noClickZoneSlides.push(i+1);});
 function showSlide(n){
   if(window.__exitVideoZoom)window.__exitVideoZoom();
   if(n<1)n=1;if(n>total)n=total;
